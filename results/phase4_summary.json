@@ -1,0 +1,21 @@
+{
+  "calibration_max_ke_err_pct": 0.14965855268941752,
+  "calibration_max_tau_max_err_pct": 0.7004631616102295,
+  "mean_k_e_r2": 0.9999535607157096,
+  "plant_final_mse": 0.0005168280644291009,
+  "digital_twin_final_mse": 0.00032114768133954195,
+  "recall_mean_mse": {
+    "Unit 2(+)->Unit 5(+)": 0.0010710753507908925,
+    "Unit 5(+)->Unit 2(-)": 5.889677278101232e-05
+  },
+  "recall_max_mse": {
+    "Unit 2(+)->Unit 5(+)": 0.001398557660664837,
+    "Unit 5(+)->Unit 2(-)": 9.694650770631438e-05
+  },
+  "reflex_snap_final_theta": [
+    0.8999997934455914,
+    0.8999997891833682
+  ],
+  "locomotion_gait_area": 0.11910647215445591,
+  "passed": true
+}
