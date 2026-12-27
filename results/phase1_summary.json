@@ -1,0 +1,36 @@
+{
+  "reciprocity_rk4": {
+    "matrix_symmetry_error": 0.0,
+    "maxwell_betti_error": 5.837737006905014e-08,
+    "compliance_vs_inverse_error": 8.975966708096861e-08,
+    "passed": true
+  },
+  "reciprocity_ivp": {
+    "matrix_symmetry_error": 0.0,
+    "maxwell_betti_error": 6.529465273411722e-08,
+    "compliance_vs_inverse_error": 9.029534861829114e-08,
+    "passed": true
+  },
+  "bistability": {
+    "eigenvalues_real": [
+      0.19999999999999984,
+      -0.40000000000000013
+    ],
+    "n_negative_real": 1,
+    "eq_theory": 0.8,
+    "eq_pos": [
+      0.7999999647615303,
+      0.7999999647615303
+    ],
+    "eq_neg": [
+      -0.7999999647615303,
+      -0.7999999647615303
+    ],
+    "err_pos": 3.5238469697773667e-08,
+    "err_neg": 3.5238469697773667e-08,
+    "growth_rate_theory": 0.7445626465380284,
+    "growth_rate_sim": 0.7445626431319464,
+    "passed": true
+  },
+  "rk4_vs_ivp_max_diff": 9.418701374386274e-10
+}
