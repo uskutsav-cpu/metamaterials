@@ -51,6 +51,32 @@ from .calibration import (
     calibrate_chain,
     generate_synthetic_calibration_data,
 )
+from .fast_backend import (
+    get_fast_lib,
+    solve_forward_cpp_rk4,
+    train_batch_cpp_rk4,
+    run_continual_learning_cpp,
+)
+from .lattice2d import (
+    LatticeGraph,
+    make_1d_chain_graph,
+    make_2d_square_graph,
+    make_2d_triangulated_graph,
+    train_graph_local_batch,
+    train_graph_oracle_torch_batch,
+)
+from .nonlinear_tasks import (
+    run_mechanical_xor_experiment,
+    run_trained_locomotion_experiment,
+    run_multiattractor_string_experiment,
+    compute_string_minimum_work_path,
+)
+from .cad_generator import (
+    MATERIALS,
+    HingeCADDesign,
+    design_flexural_hinge,
+    export_cad_bundle,
+)
 
 __all__ = [
     "PhysicsConfig",
