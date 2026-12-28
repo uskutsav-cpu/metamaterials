@@ -59,7 +59,18 @@ Before assembling the chain, characterize every hinge unit independently and pas
 
 1. **Multi-Shape Recall ($\gamma = 0$)**: Set learning rate to zero, apply each trained input stimulus sequentially without retraining, and log steady-state angular error across 5–10 repeats per target.
 2. **Self-Sustained Shape Locking (Bistable Chains)**: Release all external clamps and verify the chain remains locked in deformed attractors ① and ②.
-3. **Switching Force / Work Barrier**: Push the chain slowly across the transition path with an inline load cell; integrate $\int F\,dx = \int \tau\,d\theta$ and compare directly against the Module 5 barrier curve.
+3. **Switching Force / Work Barrier**: Push the chain slowly across the transition path with an inline load cell; integrate $\int F\,dx = \int \tau\,d\theta$ and compare directly against the Module 5 barrier curve and the Zero-Temperature String Method Minimum-Work Switching Pathway (MWSP).
 4. **Physical Behaviors**:
    - *Reflex snap-close*: Tap a bistable gripper past its unstable saddle point to verify autonomous snap-lock.
-   - *Cyclic locomotion*: Test non-reciprocal odd-elastic chains under repeated contact/driving cycles and measure enclosed gait area via overhead tracking.
+   - *Cyclic locomotion*: Test non-reciprocal odd-elastic chains trained past the 2nd-order inertial Hopf threshold ($I s^2 + \eta s + \lambda_K = 0, \operatorname{Re}(s) > 0$) on an anisotropic ratchet/frictional substrate and measure steady-state center-of-mass propulsion velocity $v_{\text{CoM}}$.
+   - *Mechanical XOR logic*: Clamp preload/bias units $(0, 5)$ and binary input units $(1, 4)$ on an $N=6$ chain with torque-saturated hidden Hinge $2$ ($\tau_{\max}$) and readout Hinge $3$.
+
+## 5. Quantitative Fabrication Tolerances & Firmware Compensation Specs
+
+Derived from 3,440 multithreaded C++17 Monte Carlo RK4 hardware-yield runs ([`results/deep_extensions_summary.json`](../results/deep_extensions_summary.json)) and bit-accurate C++17 HIL testing ([`firmware/test_hil_sim.cpp`](../firmware/test_hil_sim.cpp)):
+
+- **Actuator Deadband Is the Primary Bottleneck**: Without firmware compensation, motor deadband $\ge 2.0\%\ \tau_{\max}$ collapses benchtop yield ($\text{MSE} \le 2.5\times 10^{-3}\text{ rad}^2$) to $0\%$ even with a 14-bit optical encoder. Enable `deadband_comp = 0.95..0.98 * deadband` and zero-mean PWM anti-stiction dither `dither_amp >= 0.5 * torque_lsb` in [`firmware/include/unit_cell.hpp`](../firmware/include/unit_cell.hpp) (`20.5×` HIL MSE improvement; flat `7.1×` gain across `1%–8%` deadband under simultaneous 8-bit PWM, Coulomb friction, and $\pm 5\%\ k^e$ mismatch).
+- **Encoder Resolution**: 10-bit to 12-bit magnetic encoders (e.g., AS5600, 12-bit) achieve $85\%\text{–}92.5\%$ uncompensated zero-deadband yield; upgrading beyond 12-bit provides diminishing returns relative to deadband and clamp-jig repeatability.
+- **Neighbor UART Latency & Packet Drops**: Hold-last-valid-packet recovery tolerates up to **$20\%$ random packet loss** ($87.5\%$ yield at $\le 2\text{ ms}$ latency), whereas loop latency $> 4\text{–}8\text{ ms}$ degrades phase margin and drops yield below $50\%$. Run local UART buses at $\ge 230.4\text{ kbps}$ with a $1\text{ kHz}$ torque loop ($\Delta t \le 1\text{–}2\text{ ms}$).
+- **Parametric Flexural Hinge CAD ([`cad/`](../cad/))**: Auto-generated OpenSCAD ([`cad/hinge_unit_cell.scad`](../cad/hinge_unit_cell.scad)), watertight STL ([`cad/hinge_unit_cell.stl`](../cad/hinge_unit_cell.stl)), and multi-material datasheet ([`cad/fabrication_spec.json`](../cad/fabrication_spec.json)) hit $k^e = 0.0800\text{ N}\cdot\text{m/rad}$ across $\pm 60^\circ$ with a $1.60\times$ yield-strain safety factor (PA12 SLS Nylon: $L = 15.32\text{ mm}, w = 16.0\text{ mm}, t = 0.823\text{ mm}, P_{\text{cr}} = 51.5\text{ N}$).
+

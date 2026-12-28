@@ -36,11 +36,14 @@ struct UnitConfig {
     bool enable_nonreciprocal = true;
     bool enable_nnn = false;
     bool use_cross_area = true; // true: signed-area path-dependent rule; false: delta_mag sign alpha
+    bool enable_stability_guard = false; // local symmetric-feedback loop guard (caps k+ * k- <= cap)
 
     // Calibrated hardware parameters (from Phase 4 system ID)
     float k_e = 1.0f;           // Passive flexural hinge stiffness (N*m/rad)
     float tau_max = 1.2f;       // Hard saturation torque (N*m)
     float deadband = 0.0f;      // Motor deadband torque (N*m)
+    float deadband_comp = 0.0f; // Firmware feed-forward deadband pre-compensation (N*m)
+    float dither_amp = 0.0f;    // Zero-mean high-frequency PWM anti-stiction dither (N*m)
     float torque_lsb = 0.0f;    // PWM torque quantization step (0 = off)
     float k_t = 0.8f;           // Torque constant (N*m/A)
     float theta_max = 1.5707963f;  // Hard angular stop (rad, pi/2)
@@ -65,6 +68,7 @@ struct TelemetryFrame {
     uint8_t unit_id = 0;
     float theta_free = 0.0f;
     float theta_clamped = 0.0f;
+    mutable float dither_sign = 1.0f;
     float k_o = 0.0f;
     float k_p = 0.0f;
     float k_a = 0.0f;
@@ -79,6 +83,7 @@ public:
     LocalWeights w;
     float theta_free = 0.0f;
     float theta_clamped = 0.0f;
+    mutable float dither_sign = 1.0f;
 
     explicit UnitCellController(const UnitConfig& config, const LocalWeights& init = LocalWeights{})
         : cfg(config), w(init) {
@@ -171,7 +176,7 @@ public:
         if (cfg.has_right) {
             const float corr =
                 theta_clamped * th_right_clamped - theta_free * th_right_free;
-            w.k_p = clampf(w.k_p + gamma * corr, -cfg.weight_clip, cfg.weight_clip);
+                w.k_p = clampf(w.k_p + gamma * corr, -cfg.weight_clip, cfg.weight_clip);
             if (cfg.enable_nonreciprocal) {
                 if (cfg.use_cross_area) {
                     const float area =
@@ -182,6 +187,9 @@ public:
                     const float alpha = local_alpha(d_right - d_self);
                     w.k_a = clampf(w.k_a + alpha * gamma * corr, -cfg.weight_clip, cfg.weight_clip);
                 }
+            }
+            if (cfg.enable_stability_guard) {
+                apply_bond_loop_guard(w.k_p, w.k_a, 0.46f * (cfg.k_e + std::max(0.0f, w.k_o)));
             }
         }
 
@@ -200,6 +208,9 @@ public:
                     const float alpha2 = local_alpha(d_right2 - d_self);
                     w.k_aa = clampf(w.k_aa + alpha2 * gamma * corr2, -cfg.weight_clip, cfg.weight_clip);
                 }
+            }
+            if (cfg.enable_stability_guard) {
+                apply_bond_loop_guard(w.k_pp, w.k_aa, 0.30f * (cfg.k_e + std::max(0.0f, w.k_o)));
             }
         }
     }
@@ -234,8 +245,23 @@ private:
         return 0.0f;
     }
 
+    static void apply_bond_loop_guard(float& kp, float& ka, float sym_cap) {
+        // Positive-feedback instability arises from reciprocal |kp| > sym_cap when kp^2 - ka^2 > sym_cap^2.
+        // Odd non-reciprocal coupling ka (opposite-sign off-diagonals) stabilizes complex eigenvalues!
+        const float prod = kp * kp - ka * ka;
+        const float max_prod = sym_cap * sym_cap;
+        if (prod > max_prod) {
+            const float target_kp = std::sqrt(max_prod + ka * ka);
+            kp = (kp >= 0.0f ? 1.0f : -1.0f) * std::min(std::fabs(kp), target_kp);
+        }
+    }
+
     float apply_motor_limits(float tau_raw) const {
-        float tau = tau_raw;
+        dither_sign = -dither_sign;
+        float tau = tau_raw + cfg.dither_amp * dither_sign;
+        if (cfg.deadband_comp > 0.0f && std::fabs(tau_raw) > 1e-6f) {
+            tau += (tau_raw > 0.0f ? cfg.deadband_comp : -cfg.deadband_comp);
+        }
         if (cfg.deadband > 0.0f) {
             const float mag = std::max(0.0f, std::fabs(tau) - cfg.deadband);
             tau = (tau >= 0.0f ? 1.0f : -1.0f) * mag;

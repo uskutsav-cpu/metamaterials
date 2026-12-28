@@ -12,3 +12,5 @@ firmware/build/
 firmware/test_hil_sim
 *.o
 *.out
+*.so
+*.dylib
