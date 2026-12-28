@@ -1,0 +1,73 @@
+{
+  "primary_material": "pa12_nylon",
+  "materials": {
+    "tpu_95a": {
+      "material": "TPU-95A (FDM 3D Print)",
+      "target_k_e_nm_per_rad": 0.08,
+      "achieved_k_e_nm_per_rad": 0.07999999999999999,
+      "theta_max_rad": 1.0471975511965976,
+      "flexure_length_mm": 9.318732509187248,
+      "flexure_width_mm": 16.0,
+      "flexure_thickness_mm": 2.7808543916030466,
+      "rigid_link_length_mm": 42.0,
+      "rigid_link_width_mm": 22.0,
+      "rigid_link_height_mm": 16.0,
+      "motor_bore_diameter_mm": 12.0,
+      "max_bending_strain": 0.15625,
+      "allowable_strain": 0.15625,
+      "strain_safety_factor": 1.6,
+      "euler_buckling_load_n": 84.72915724415533
+    },
+    "pa12_nylon": {
+      "material": "PA12 Nylon (SLS)",
+      "target_k_e_nm_per_rad": 0.08,
+      "achieved_k_e_nm_per_rad": 0.08,
+      "theta_max_rad": 1.0471975511965976,
+      "flexure_length_mm": 15.317672853822422,
+      "flexure_width_mm": 16.0,
+      "flexure_thickness_mm": 0.8227856310807524,
+      "rigid_link_length_mm": 42.0,
+      "rigid_link_width_mm": 22.0,
+      "rigid_link_height_mm": 16.0,
+      "motor_bore_diameter_mm": 12.0,
+      "max_bending_strain": 0.028124999999999997,
+      "allowable_strain": 0.028124999999999997,
+      "strain_safety_factor": 1.6,
+      "euler_buckling_load_n": 51.546234184660584
+    },
+    "polypropylene": {
+      "material": "Polypropylene (CNC / Molded)",
+      "target_k_e_nm_per_rad": 0.08,
+      "achieved_k_e_nm_per_rad": 0.08000000000000002,
+      "theta_max_rad": 1.0471975511965976,
+      "flexure_length_mm": 12.532641425854708,
+      "flexure_width_mm": 16.0,
+      "flexure_thickness_mm": 0.8227856310807524,
+      "rigid_link_length_mm": 42.0,
+      "rigid_link_width_mm": 22.0,
+      "rigid_link_height_mm": 16.0,
+      "motor_bore_diameter_mm": 12.0,
+      "max_bending_strain": 0.034374999999999996,
+      "allowable_strain": 0.034374999999999996,
+      "strain_safety_factor": 1.6000000000000003,
+      "euler_buckling_load_n": 63.000952892362946
+    },
+    "spring_steel_1095": {
+      "material": "1095 Spring Steel Shim",
+      "target_k_e_nm_per_rad": 0.08,
+      "achieved_k_e_nm_per_rad": 0.08,
+      "theta_max_rad": 1.0471975511965976,
+      "flexure_length_mm": 25.0,
+      "flexure_width_mm": 26.479214704042693,
+      "flexure_thickness_mm": 0.16412853506351707,
+      "rigid_link_length_mm": 42.0,
+      "rigid_link_width_mm": 32.47921470404269,
+      "rigid_link_height_mm": 26.479214704042693,
+      "motor_bore_diameter_mm": 12.0,
+      "max_bending_strain": 0.0034374999999999996,
+      "allowable_strain": 0.0034374999999999996,
+      "strain_safety_factor": 1.6,
+      "euler_buckling_load_n": 31.582734083485946
+    }
+  }
+}
